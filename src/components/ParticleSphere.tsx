@@ -1,46 +1,53 @@
 import { useRef, useEffect, useState, useCallback } from "react";
+import { motion } from "framer-motion";
 import * as THREE from "three";
+import {
+  CharReveal,
+  Reveal,
+  ScrambleText,
+  ShimmerText,
+} from "@/components/ui/animated-text";
 
 const APPS = [
   {
-    name: "OPENSEA",
-    tags: "COLLECTIBLES, FINANCE",
-    desc: "OpenSea is an NFT marketplace, and now supports token trading.",
+    name: "MODRN FASHION",
+    tags: "CONTEMPORARY STYLE",
+    desc: "Contemporary style, crafted for the modern era. Premium essentials and signature materials this season.",
     img: "/Banner_Images/image1.png",
     accent: "#3aa0ff",
   },
   {
-    name: "UNISWAP",
-    tags: "EXCHANGE, DEFI",
-    desc: "Swap, earn, and build on the leading decentralized crypto exchange.",
+    name: "MODERN STYLE",
+    tags: "TIMELESS, CRAFTED",
+    desc: "Timeless, sustainable pieces — minimalist aesthetics meet superior craftsmanship for the modern individual.",
     img: "/Banner_Images/image2.png",
     accent: "#ff79c6",
   },
   {
-    name: "AAVE",
-    tags: "LENDING, FINANCE",
-    desc: "Earn interest, borrow assets, and build on an open liquidity protocol.",
+    name: "REDEFINED",
+    tags: "EVERY COLLECTION",
+    desc: "From premium essentials to signature statement pieces, every collection embodies quality, style, and sustainability.",
     img: "/Banner_Images/image3.png",
     accent: "#8f5cff",
   },
   {
-    name: "ARBITRUM",
-    tags: "INFRASTRUCTURE, L2",
-    desc: "Scale Ethereum with fast, low-cost transactions on a leading rollup.",
+    name: "QUALITY",
+    tags: "PREMIUM, ETHICAL",
+    desc: "Premium materials, ethical production, and designs that transcend seasons. Fashion that matters. Clothes that last.",
     img: "/Banner_Images/image1.png",
     accent: "#37e0c6",
   },
   {
-    name: "BLUR",
-    tags: "COLLECTIBLES, TRADING",
-    desc: "The pro NFT marketplace built for speed and zero platform fees.",
+    name: "TOMORROW",
+    tags: "SUSTAINABLE",
+    desc: "Eco-friendly from organic sourcing to responsible manufacturing. Modern fashion with a conscience.",
     img: "/Banner_Images/image2.png",
     accent: "#ff8a3d",
   },
   {
-    name: "LIDO",
-    tags: "STAKING, DEFI",
-    desc: "Liquid staking for digital tokens. Stake assets and stay liquid.",
+    name: "BE MODRN",
+    tags: "JOIN US",
+    desc: "Discover curated collections that celebrate individuality. Express your unique modern style today.",
     img: "/Banner_Images/image3.png",
     accent: "#5cc8ff",
   },
@@ -51,7 +58,9 @@ const STEP = (Math.PI * 2) / N;
 const RADIUS = 13.0;
 const AUTO_ROTATE_INTERVAL = 3000;
 
-function makeCurvedGeometry(width, height, radius) {
+type Plane = { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial };
+
+function makeCurvedGeometry(width: number, height: number, radius: number) {
   const geo = new THREE.PlaneGeometry(width, height, 40, 1);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -64,11 +73,16 @@ function makeCurvedGeometry(width, height, radius) {
 }
 
 export default function AppShowcase() {
-  const mountRef = useRef(null);
-  const stateRef = useRef({ count: 0, current: 0, target: 0, planes: [] });
+  const mountRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<{
+    count: number;
+    current: number;
+    target: number;
+    planes: Plane[];
+  }>({ count: 0, current: 0, target: 0, planes: [] });
   const [index, setIndex] = useState(0);
 
-  const step = useCallback((dir) => {
+  const step = useCallback((dir: number) => {
     const s = stateRef.current;
     s.count += dir;
     setIndex(((s.count % N) + N) % N);
@@ -76,6 +90,7 @@ export default function AppShowcase() {
 
   useEffect(() => {
     const mount = mountRef.current;
+    if (!mount) return;
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 300);
@@ -94,7 +109,7 @@ export default function AppShowcase() {
     const loader = new THREE.TextureLoader();
     loader.crossOrigin = "anonymous";
 
-    const planes = [];
+    const planes: Plane[] = [];
 
     APPS.forEach((app, i) => {
       const a = i * STEP;
@@ -126,6 +141,7 @@ export default function AppShowcase() {
           cv.width = 1380;
           cv.height = 900;
           const ctx = cv.getContext("2d");
+          if (!ctx) return;
           const g = ctx.createLinearGradient(0, 0, 1380, 900);
           g.addColorStop(0, app.accent + "cc");
           g.addColorStop(1, "#0a1a2e");
@@ -157,7 +173,7 @@ export default function AppShowcase() {
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
 
-    let raf;
+    let raf = 0;
     const camDir = new THREE.Vector3();
     const normal = new THREE.Vector3();
     let lastAutoTick = performance.now();
@@ -253,40 +269,54 @@ export default function AppShowcase() {
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
                 <path d="M13 2c.5 4-2 5-2 8a3 3 0 1 0 6 0c0-1-.5-2-1-3 2 1 4 3.5 4 7a7 7 0 1 1-14 0c0-4 4-6 4-9 0-1-.3-2 3-3z" />
               </svg>
-              HOT
+              <ShimmerText text="NEW" baseColor="#ff7a2f" shineColor="#ffe7d4" />
             </span>
             <span className="text-[13px] tracking-[.34em] text-white/60 border border-white/20 px-4 py-1.5 rounded-[3px]">
-              {app.tags}
+              <ScrambleText key={index} text={app.tags} trigger="load" speed={32} />
             </span>
           </div>
 
           {/* Title */}
-          <h1
-            className="m-0 mb-4 leading-[.88] tracking-[.01em] drop-shadow-[0_6px_40px_rgba(0,0,0,.6)]"
+          <CharReveal
+            as="h1"
+            key={`title-${index}`}
+            text={app.name}
+            trigger="load"
+            stagger={0.045}
+            duration={0.62}
+            className="m-0 mb-4 leading-[0.95] tracking-[.01em] drop-shadow-[0_6px_40px_rgba(0,0,0,.6)]"
             style={{
               fontFamily: "'Anton', 'Arial Narrow', sans-serif",
               fontWeight: 400,
               fontSize: "clamp(72px, 13vw, 160px)",
             }}
-          >
-            {app.name}
-          </h1>
+          />
 
           {/* Description */}
-          <p className="hidden sm:block text-base leading-relaxed tracking-[.06em] text-white/80 uppercase max-w-[520px] mb-7">
+          <Reveal
+            as="p"
+            key={`desc-${index}`}
+            trigger="load"
+            delay={0.15}
+            className="hidden sm:block text-base leading-relaxed tracking-[.06em] text-white/80 uppercase max-w-[520px] mb-7"
+          >
             {app.desc}
-          </p>
+          </Reveal>
 
           {/* CTA button */}
-          <button
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
             className="inline-flex items-center justify-center min-w-[240px] px-10 py-4 rounded-[2px] bg-transparent border border-white/50 text-white font-bold text-sm tracking-[.32em] cursor-pointer transition-all duration-200 hover:bg-white hover:text-[#091e32] hover:border-white hover:shadow-[0_0_40px_rgba(92,200,255,.55)]"
             style={{
               clipPath: "polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%)",
               fontFamily: "inherit",
             }}
           >
-            VIEW COLLECTIONS
-          </button>
+            SHOP COLLECTION
+          </motion.button>
         </div>
 
         {/* Bottom-center nav — circular buttons */}

@@ -8,6 +8,7 @@ import {
 } from "@react-three/drei";
 import * as THREE from "three";
 import { Check, RotateCw } from "lucide-react";
+import { WordsPullUp, Reveal, ShimmerText } from "@/components/ui/animated-text";
 
 const MODEL_URL = "/Tshirt/tshirt_modrn.glb";
 const INTER = "'Inter', sans-serif";
@@ -126,23 +127,31 @@ export function TshirtProduct() {
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-10 px-6 py-16 md:grid-cols-2 md:gap-12 md:px-10">
         {/* Left column — product info */}
         <div className="order-2 md:order-1">
-          <h1
-            className="mb-6 leading-[0.95] tracking-tight"
-            style={{ fontWeight: 900, fontSize: "clamp(44px, 6vw, 92px)" }}
-          >
-            The
-            <br />
-            Oversized Tee.
-          </h1>
+          <WordsPullUp
+            as="h1"
+            text={"Premium\nFabric"}
+            trigger="view"
+            stagger={0.12}
+            duration={0.9}
+            className="mb-6 uppercase leading-[0.95] tracking-[0.01em]"
+            style={{
+              fontFamily: "'Anton', 'Arial Narrow', sans-serif",
+              fontWeight: 400,
+              fontSize: "clamp(48px, 9vw, 132px)",
+            }}
+          />
 
-          <p
+          <Reveal
+            as="p"
+            trigger="view"
+            delay={0.2}
             className="mb-8 max-w-[440px] text-sm leading-relaxed sm:text-base"
             style={{ color: "#6B6B66" }}
           >
-            A boxy, drapey silhouette cut from 240&nbsp;gsm organic combed
-            cotton. Pre-shrunk, garment-dyed, and built to keep its shape wash
-            after wash. Spin it, pick your colour.
-          </p>
+            Perfect fit, timeless design, luxury feel, and refined details. Cut
+            from premium organic materials and built to transcend seasons. Spin
+            it, pick your colour.
+          </Reveal>
 
           {/* Colour picker */}
           <div className="mb-7">
@@ -150,7 +159,7 @@ export function TshirtProduct() {
               className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase"
               style={{ letterSpacing: "0.12em" }}
             >
-              <span style={{ color: "#9A9A93" }}>Colour</span>
+              <ShimmerText text="Colour" baseColor="#9A9A93" shineColor="#2A2A28" />
               <span style={{ color: "#9A9A93" }}>—</span>
               <span style={{ color: "#2A2A28" }}>{colour.name}</span>
             </div>
